@@ -1,0 +1,9 @@
+node_modules
+dist
+*.tsbuildinfo
+test-results
+playwright-report
+.vite
+# The blueprint describes a real student. Keep it out of a repository that may become public.
+Ascend_Developer_Blueprint.pdf
+ascend-backup-*.json
