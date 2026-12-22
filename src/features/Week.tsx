@@ -25,7 +25,7 @@ export function WeekPage() {
   const active = activeWeek(s, today);
   const { number } = useParams();
   const week = selectWeeks(s).find((w) => w.number === (number ? Number(number) : active));
-  if (!week) return <EmptyState title="There is no such week" action={<Link className={buttonClass('primary')} to="/week">Open the current week</Link>}>The plan has weeks 1 to 52.</EmptyState>;
+  if (!week) return <EmptyState title="There is no such week" action={<Link className={buttonClass('primary')} to="/plan">Open the current week</Link>}>The plan has weeks 1 to 52.</EmptyState>;
   return <WeekView_ key={week.id} week={week} active={active} />;
 }
 
@@ -95,12 +95,12 @@ function WeekView_({ week, active }: { week: WeekView; active: number }) {
   return (
     <>
       <nav aria-label="Breadcrumb" className="mb-2 flex items-center justify-between gap-3 text-sm text-muted">
-        <span><Link className="underline-offset-4 hover:underline" to="/roadmap">Roadmap</Link> <span aria-hidden>/</span> {phase.title}</span>
-        <span className="flex">{week.number > 1 && <Link aria-label={`Week ${week.number - 1}`} title="Previous week" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-raised sm:size-9" to={`/week/${week.number - 1}`}><ChevronLeft className="size-5" /></Link>}{week.number < 52 && <Link aria-label={`Week ${week.number + 1}`} title="Next week" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-raised sm:size-9" to={`/week/${week.number + 1}`}><ChevronRight className="size-5" /></Link>}</span>
+        <span><Link className="underline-offset-4 hover:underline" to="/plan/year">Your year</Link> <span aria-hidden>/</span> {phase.title}</span>
+        <span className="flex">{week.number > 1 && <Link aria-label={`Week ${week.number - 1}`} title="Previous week" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-raised sm:size-9" to={`/plan/week/${week.number - 1}`}><ChevronLeft className="size-5" /></Link>}{week.number < 52 && <Link aria-label={`Week ${week.number + 1}`} title="Next week" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-raised sm:size-9" to={`/plan/week/${week.number + 1}`}><ChevronRight className="size-5" /></Link>}</span>
       </nav>
       <header className="mb-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0"><h1 className="text-2xl font-semibold">Week {week.number}: {week.title}</h1><p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted"><span>{fmtRange(weekStart(s, week.number), weekEnd(s, week.number))}</span>{week.number === active ? <Badge tone="accent">Current week</Badge> : <Link className="text-accent underline decoration-control underline-offset-4 hover:decoration-accent" to="/week">Go to current week</Link>}</p></div>
+          <div className="min-w-0"><h1 className="text-2xl font-semibold">Week {week.number}: {week.title}</h1><p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted"><span>{fmtRange(weekStart(s, week.number), weekEnd(s, week.number))}</span>{week.number === active ? <Badge tone="accent">Current week</Badge> : <Link className="text-accent underline decoration-control underline-offset-4 hover:decoration-accent" to="/plan">Go to current week</Link>}</p></div>
           <div className="flex flex-wrap gap-2"><Button onClick={() => setEditing(!editing)} aria-pressed={editing}>{editing ? 'Done editing' : 'Edit week'}</Button>{!editing && <Button variant="primary" onClick={() => setDialog('plan')}>Plan week</Button>}</div>
         </div>
         <div className="mt-5 flex max-w-md items-center gap-4"><Progress className="flex-1" label="Week progress" value={prog.ratio} /><span className="text-sm tabular-nums text-muted">{prog.done} of {prog.total} required{prog.remainingMinutes > 0 && `, ${fmtMinutes(prog.remainingMinutes)} left`}</span></div>
@@ -125,13 +125,13 @@ function WeekView_({ week, active }: { week: WeekView; active: number }) {
           {deliverable}
           {projects.map((p) => {
             const pr = projectProgress(p), nextStep = p.milestones.find((m) => !m.completedAt);
-            return <Section key={p.id} title="Project this week"><Link className="font-medium text-accent underline decoration-control underline-offset-4 hover:decoration-accent" to={`/projects/${p.id}`}>{p.title}</Link><p className="mt-1 text-sm text-muted">{pr.done} of {pr.total} milestones done.{nextStep && ` Next: ${nextStep.title}.`}</p><Progress className="mt-3" label={`${p.title} milestones`} value={pr.ratio} />{p.status === 'Planned' && week.number <= active && <Button className="mt-3" size="sm" onClick={() => saveProject({ ...p, status: 'Building' }, 'Project started')}>Mark project as started</Button>}</Section>;
+            return <Section key={p.id} title="Project this week"><Link className="font-medium text-accent underline decoration-control underline-offset-4 hover:decoration-accent" to={`/progress/projects/${p.id}`}>{p.title}</Link><p className="mt-1 text-sm text-muted">{pr.done} of {pr.total} milestones done.{nextStep && ` Next: ${nextStep.title}.`}</p><Progress className="mt-3" label={`${p.title} milestones`} value={pr.ratio} />{p.status === 'Planned' && week.number <= active && <Button className="mt-3" size="sm" onClick={() => saveProject({ ...p, status: 'Building' }, 'Project started')}>Mark project as started</Button>}</Section>;
           })}
           <Section title="Independent challenge"><p>{week.challenge}</p></Section>
-          {prev.length > 0 && <Section title="Before this week"><p className="text-sm text-muted">These earlier weeks are unfinished. You can continue, but they build towards this one.</p><ul className="mt-2">{prev.map((w) => <li key={w.id}><Link className="inline-flex min-h-9 items-center text-sm font-medium text-accent underline decoration-control underline-offset-4 hover:decoration-accent" to={`/week/${w.number}`}>Week {w.number}: {w.title}</Link></li>)}</ul></Section>}
+          {prev.length > 0 && <Section title="Before this week"><p className="text-sm text-muted">These earlier weeks are unfinished. You can continue, but they build towards this one.</p><ul className="mt-2">{prev.map((w) => <li key={w.id}><Link className="inline-flex min-h-9 items-center text-sm font-medium text-accent underline decoration-control underline-offset-4 hover:decoration-accent" to={`/plan/week/${w.number}`}>Week {w.number}: {w.title}</Link></li>)}</ul></Section>}
           <div className="max-lg:hidden"><Section title="Resources">{resources}</Section></div>
           <details className="rounded-lg border border-line bg-surface lg:hidden"><summary className="flex min-h-12 items-center justify-between px-4 font-semibold">Resources <span className="text-sm font-normal text-muted">{res.length}</span></summary><div className="border-t border-line px-4 py-2">{resources}</div></details>
-          <Section title="Reflection and review"><p className="text-sm text-muted">{review ? (review.completedAt ? 'This week has been reviewed.' : 'A review is in progress.') : 'Look back when the main work is done.'}</p><div className="mt-3 flex flex-wrap gap-2"><Link className={buttonClass('secondary', 'sm')} to={`/journal?new=1&week=${week.number}`}>Write a reflection</Link><Link className={buttonClass('secondary', 'sm')} to={`/review?week=${week.number}`}>{review ? 'Open review' : 'Start review'}</Link></div></Section>
+          <Section title="Reflection and review"><p className="text-sm text-muted">{review ? (review.completedAt ? 'This week has been reviewed.' : 'A review is in progress.') : 'Look back when the main work is done.'}</p><div className="mt-3 flex flex-wrap gap-2"><Link className={buttonClass('secondary', 'sm')} to={`/notes?new=1&week=${week.number}`}>Write a reflection</Link><Link className={buttonClass('secondary', 'sm')} to={`/progress/reviews?week=${week.number}`}>{review ? 'Open review' : 'Start review'}</Link></div></Section>
         </aside>
       </div>
 

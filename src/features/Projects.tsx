@@ -28,13 +28,13 @@ export function Projects() {
       {list.length === 0 ? <EmptyState title="No archived projects">Set a project’s status to Archived and it moves here.</EmptyState> : (
         <Card><ul className="divide-y divide-line">{list.map((p) => {
           const pr = projectProgress(p), next = p.milestones.find((m) => !m.completedAt);
-          return <li key={p.id}><Link to={`/projects/${p.id}`} className="grid gap-x-6 gap-y-3 px-4 py-4 hover:bg-raised sm:grid-cols-[minmax(0,1fr)_11rem] sm:px-5">
+          return <li key={p.id}><Link to={`/progress/projects/${p.id}`} className="grid gap-x-6 gap-y-3 px-4 py-4 hover:bg-raised sm:grid-cols-[minmax(0,1fr)_11rem] sm:px-5">
             <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{p.title}</span><Badge tone={tone(p.status)}>{p.status}</Badge></span><span className="mt-0.5 block text-sm text-muted">{p.problem}</span>{next && <span className="mt-1.5 block text-sm">Next: {next.title}</span>}</span>
             <span className="self-center"><span className="mb-1.5 flex justify-between text-xs tabular-nums text-muted"><span>{p.difficulty}</span><span>{pr.done} of {pr.total}</span></span><Progress label={`${p.title} milestones`} value={pr.ratio} /></span>
           </Link></li>;
         })}</ul></Card>
       )}
-      {adding && <ProjectEditor project={adding} draftKey="new-project" title="Add a project" onClose={() => setAdding(null)} onSave={(p) => { addProject(p); nav(`/projects/${p.id}`); }} />}
+      {adding && <ProjectEditor project={adding} draftKey="new-project" title="Add a project" onClose={() => setAdding(null)} onSave={(p) => { addProject(p); nav(`/progress/projects/${p.id}`); }} />}
     </>
   );
 }
@@ -77,12 +77,12 @@ export function ProjectDetail() {
   const { id } = useParams();
   const p = selectProjects(useData()).find((x) => x.id === id);
   const [editing, setEditing] = useState(false);
-  if (!p) return <EmptyState title="There is no such project" action={<Link className={buttonClass('primary')} to="/projects">Open projects</Link>} />;
+  if (!p) return <EmptyState title="There is no such project" action={<Link className={buttonClass('primary')} to="/progress/projects">Open projects</Link>} />;
   const pr = projectProgress(p);
   const link = (url: string, text: string) => url && <a className={buttonClass()} href={url} target="_blank" rel="noreferrer"><ExternalLink aria-hidden className="size-4" />{text}<span className="sr-only"> (opens in a new tab)</span></a>;
   return (
     <>
-      <p className="mb-2 text-sm text-muted"><Link className="underline-offset-4 hover:underline" to="/projects">Projects</Link></p>
+      <p className="mb-2 text-sm text-muted"><Link className="underline-offset-4 hover:underline" to="/progress/projects">Projects</Link></p>
       <PageHeader title={p.title} action={<>{link(p.repoUrl, 'Repository')}{link(p.demoUrl, 'Demo')}<Button onClick={() => setEditing(true)}>Edit project</Button></>}>{p.problem}</PageHeader>
       <div className="grid gap-9 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-9">
@@ -98,7 +98,7 @@ export function ProjectDetail() {
           {p.requirements.length > 0 && <Section title="Requirements"><ul className="list-disc space-y-1 pl-5 marker:text-muted">{p.requirements.map((r) => <li key={r}>{r}</li>)}</ul></Section>}
           {p.motivation && <Section title="Why it matters"><p>{p.motivation}</p></Section>}
           <Section title="Details"><dl className="space-y-2 text-sm"><div className="flex justify-between gap-4"><dt className="text-muted">Difficulty</dt><dd>{p.difficulty}</dd></div>{p.stack.length > 0 && <div className="flex justify-between gap-4"><dt className="text-muted">Tools</dt><dd className="text-right">{p.stack.join(', ')}</dd></div>}{p.startDate && <div className="flex justify-between gap-4"><dt className="text-muted">Started</dt><dd>{fmtShort(p.startDate)}</dd></div>}{p.targetDate && <div className="flex justify-between gap-4"><dt className="text-muted">Target</dt><dd>{fmtShort(p.targetDate)}</dd></div>}</dl>
-            {p.weekNumbers.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-1 text-sm"><span className="mr-1 text-muted">Weeks</span>{p.weekNumbers.map((n) => <Link key={n} aria-label={`Week ${n}`} className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md font-medium text-accent hover:bg-raised" to={`/week/${n}`}>{n}</Link>)}</p>}
+            {p.weekNumbers.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-1 text-sm"><span className="mr-1 text-muted">Weeks</span>{p.weekNumbers.map((n) => <Link key={n} aria-label={`Week ${n}`} className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md font-medium text-accent hover:bg-raised" to={`/plan/week/${n}`}>{n}</Link>)}</p>}
           </Section>
         </aside>
       </div>

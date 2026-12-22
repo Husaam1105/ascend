@@ -17,7 +17,7 @@ async function onboard(page: Page) {
   await page.getByLabel('Your name').fill('Sam'); await page.getByLabel('Mentor’s name (optional)').fill('Alex');
   await page.getByRole('button', { name: 'Plan week 1' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Make today count, Sam' })).toBeVisible(); await expect(page.getByText('Week 1 is planned')).toBeVisible();
-  await page.goto('./#/week/1'); await expect(page.getByRole('heading', { level: 1, name: 'Week 1: Python foundations' })).toBeVisible();
+  await page.goto('./#/plan/week/1'); await expect(page.getByRole('heading', { level: 1, name: 'Week 1: Python foundations' })).toBeVisible();
 }
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('ascend:app-state')!));
 
@@ -43,8 +43,8 @@ test('first day: onboard, open a resource, focus, complete, refresh', async ({ p
 });
 
 test('a session that ends while the tab is closed is logged once', async ({ page }) => {
-  await onboard(page); await page.goto('./#/focus'); await page.getByRole('button', { name: 'Start focus' }).click();
-  await page.goto('about:blank'); await page.clock.setSystemTime(new Date(2026, 11, 21, 14, 0)); await page.goto('./#/focus');
+  await onboard(page); await page.goto('./#/?timer=1'); await page.getByRole('button', { name: 'Start focus', exact: true }).click();
+  await page.goto('about:blank'); await page.clock.setSystemTime(new Date(2026, 11, 21, 14, 0)); await page.goto('./#/');
   await expect(page.getByRole('heading', { name: 'Session finished' })).toBeVisible(); await page.reload();
   const s = await saved(page); expect(s.sessions).toHaveLength(1); expect(new Date(s.sessions[0].end).getTime() - new Date(s.sessions[0].start).getTime()).toBe(1500000);
 });
@@ -54,26 +54,26 @@ test('weekly learning: flag, revise, journal, review, assign', async ({ page }) 
   await page.getByRole('button', { name: /^Write conversion and arithmetic scripts/ }).click();
   await page.getByRole('button', { name: 'Flag as difficult' }).click(); await page.getByLabel('What is difficult about it?').fill('The % operator'); await page.getByRole('button', { name: 'Add to revision' }).click();
   await page.keyboard.press('Escape');
-  await page.clock.setSystemTime(new Date(2026, 11, 22, 9, 0)); await page.goto('./#/revision'); await page.reload();
+  await page.clock.setSystemTime(new Date(2026, 11, 22, 9, 0)); await page.goto('./#/notes/revision'); await page.reload();
   await expect(page.getByText('The % operator')).toBeVisible(); await page.getByRole('button', { name: /^Confident/ }).click();
   await expect(page.getByText('In 3 days')).toBeVisible();
-  await page.goto('./#/journal'); await page.getByRole('button', { name: 'Write entry' }).click();
+  await page.goto('./#/notes'); await page.getByRole('button', { name: 'Write entry' }).click();
   await page.getByLabel('Title').fill('Week 1'); await page.getByRole('textbox', { name: 'Entry' }).fill('Built a calculator'); await page.getByLabel('Tags').fill('python'); await page.getByRole('button', { name: 'Save entry' }).click();
   await expect(page.getByText('#python')).toBeVisible();
-  await page.goto('./#/review?week=1'); await page.getByRole('button', { name: 'Start review' }).click();
+  await page.goto('./#/progress/reviews?week=1'); await page.getByRole('button', { name: 'Start review' }).click();
   for (const c of ['Conceptual understanding', 'Independent implementation', 'Project progress', 'Problem-solving', 'Documentation', 'Consistency']) await page.getByLabel(`Score for ${c}`).selectOption('8');
   await page.getByLabel('Written feedback').fill('Clear work'); await page.getByLabel('Priorities for next week').fill('Draw each loop first'); await page.getByRole('button', { name: 'Add assignment' }).click();
   await page.getByRole('dialog').getByLabel('Title').fill('Explain loops to Alex'); await page.getByRole('button', { name: 'Save task' }).click();
   await page.getByRole('button', { name: 'Complete review' }).click(); await page.reload();
   await expect(page.getByText('Clear work')).toBeVisible(); await expect(page.getByText('Ready to move on')).toBeVisible();
-  await page.goto('./#/week/2'); await expect(page.getByRole('button', { name: /^Explain loops to Alex.*From Alex/ })).toBeVisible(); await expect(page.getByText('Draw each loop first')).toBeVisible();
+  await page.goto('./#/plan/week/2'); await expect(page.getByRole('button', { name: /^Explain loops to Alex.*From Alex/ })).toBeVisible(); await expect(page.getByText('Draw each loop first')).toBeVisible();
   await page.clock.setSystemTime(new Date(2026, 11, 28, 9, 0)); await page.goto('./#/'); await page.reload(); await expect(page.getByRole('region', { name: 'From Alex' })).toContainText('Draw each loop first');
 });
 
 test('exam break: preview, extend, history and SAT date unchanged', async ({ page }) => {
   await onboard(page); await page.getByRole('checkbox', { name: /Set up Python/ }).check();
   const before = await saved(page);
-  await page.goto('./#/academics?tab=exams');
+  await page.goto('./#/progress/school?tab=exams');
   await page.getByRole('button', { name: 'Add date' }).click(); await page.getByLabel('Name').fill('March SAT'); await page.getByLabel('Date', { exact: true }).fill('2027-03-13'); await page.getByLabel('Type').selectOption('sat'); await page.getByRole('button', { name: 'Save date' }).click();
   await page.getByRole('button', { name: 'Add exams' }).click(); await page.getByLabel('Name').fill('Half-yearly'); await page.getByLabel('First day').fill('2026-12-23'); await page.getByLabel('Last day').fill('2026-12-30'); await page.getByLabel('Technical work during exams').selectOption('pause');
   await page.getByRole('button', { name: 'Preview changes' }).click(); await expect(page.getByText('Week 2 and later start 14 days later.')).toBeVisible();
@@ -82,11 +82,11 @@ test('exam break: preview, extend, history and SAT date unchanged', async ({ pag
   const after = await saved(page);
   expect(after.progress['w01-setup']).toEqual(before.progress['w01-setup']); expect(after.deadlines[0].date).toBe('2027-03-13'); expect(after.settings.startDate).toBe('2026-12-21');
   await page.clock.setSystemTime(new Date(2026, 11, 24, 9, 0)); await page.goto('./#/'); await page.reload(); await expect(page.getByText('Half-yearly until 30 Dec')).toBeVisible();
-  await page.goto('./#/week/2'); await expect(page.getByText(/11 Jan to 17 Jan 2027/)).toBeVisible();
+  await page.goto('./#/plan/week/2'); await expect(page.getByText(/11 Jan to 17 Jan 2027/)).toBeVisible();
 });
 
 test('project: edit flagship, attach repository, complete a milestone', async ({ page }) => {
-  await onboard(page); await page.goto('./#/projects/flagship');
+  await onboard(page); await page.goto('./#/progress/projects/flagship');
   await page.getByRole('button', { name: 'Edit project' }).click(); await page.getByLabel('Repository link').fill('javascript:alert(1)'); await page.getByRole('button', { name: 'Save project' }).click(); await expect(page.getByRole('alert')).toContainText('http');
   await page.getByLabel('Title', { exact: true }).fill('Waste sorter'); await page.getByLabel('Repository link').fill('https://github.com/example/waste'); await page.getByRole('button', { name: 'Save project' }).click();
   await expect(page.getByRole('link', { name: /Repository/ })).toHaveAttribute('href', 'https://github.com/example/waste');
@@ -103,11 +103,11 @@ test('backup: export, reject a bad file, import on a clean profile', async ({ pa
   const file = clean.getByLabel('Backup file'); await file.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"ascend","data":{"schemaVersion":1}}') });
   await expect(clean.getByRole('alert')).toContainText('Your current data has not changed'); expect(await clean.evaluate(() => localStorage.getItem('ascend:app-state'))).toBeNull();
   await file.setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(text) }); await clean.getByRole('button', { name: 'Replace data' }).click();
-  await clean.goto('./#/week/1'); await expect(clean.getByRole('button', { name: /^My variables/ })).toBeVisible(); await expect(clean.getByRole('checkbox', { name: /Set up Python/ })).toBeChecked(); await clean.context().close();
+  await clean.goto('./#/plan/week/1'); await expect(clean.getByRole('button', { name: /^My variables/ })).toBeVisible(); await expect(clean.getByRole('checkbox', { name: /Set up Python/ })).toBeChecked(); await clean.context().close();
 });
 
 test('two tabs: the older tab cannot overwrite newer data', async ({ page, context }) => {
-  await onboard(page); const other = await context.newPage(); await other.goto('./#/week/1');
+  await onboard(page); const other = await context.newPage(); await other.goto('./#/plan/week/1');
   await other.getByRole('checkbox', { name: /Set up Python/ }).check(); await expect(page.getByText('Ascend was changed in another tab')).toBeVisible();
   await page.getByRole('checkbox', { name: /Write a bill splitter/ }).check(); expect((await saved(other)).progress['w01-bill'].status).toBe('not-started');
   await page.getByRole('button', { name: 'Reload to continue' }).click(); await expect(page.getByRole('checkbox', { name: /Set up Python/ })).toBeChecked();
@@ -138,7 +138,7 @@ test('keyboard focus is never hidden behind the phone shortcut bar', async ({ pa
   await page.setViewportSize({ width: 390, height: 700 }); await onboard(page); await page.getByRole('main').focus();
   for (let i = 0; i < 25; i++) {
     await page.keyboard.press('Tab');
-    const hidden = await page.evaluate(() => { const e = document.activeElement!, bar = document.querySelector('nav[aria-label=Shortcuts]')!; return bar.contains(e) || e === document.body ? '' : e.getBoundingClientRect().bottom > bar.getBoundingClientRect().top && e.getBoundingClientRect().height < 400 ? e.outerHTML.slice(0, 120) : ''; });
+    const hidden = await page.evaluate(() => { const e = document.activeElement!, bar = document.querySelector('nav.fixed')!; return bar.contains(e) || e === document.body ? '' : e.getBoundingClientRect().bottom > bar.getBoundingClientRect().top && e.getBoundingClientRect().height < 400 ? e.outerHTML.slice(0, 120) : ''; });
     expect(hidden).toBe('');
   }
 });
@@ -168,7 +168,7 @@ async function fill(page: Page) {
   await page.reload(); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
-const routes = ['', 'week', 'week/30', 'roadmap', 'projects', 'projects/flagship', 'skills', 'revision', 'resources', 'focus', 'academics', 'academics?tab=exams', 'academics?tab=school', 'journal', 'review', 'settings'];
+const routes = ['', '?timer=1', 'plan', 'plan/week/30', 'plan/year', 'plan/resources', 'progress', 'progress/skills', 'progress/projects', 'progress/projects/flagship', 'progress/school', 'progress/school?tab=exams', 'progress/school?tab=school', 'progress/reviews', 'notes', 'notes/revision', 'settings'];
 const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 async function checkRoutes(page: Page, list: string[], axe: boolean) {
   for (const r of list) {
@@ -185,8 +185,8 @@ for (const theme of ['light', 'dark'] as const) {
   });
   for (const width of [360, 1440]) test(`a year in progress fits and passes axe at ${width}px in ${theme}`, async ({ page }) => {
     test.setTimeout(240000); await page.setViewportSize({ width, height: 844 }); await page.emulateMedia({ colorScheme: theme }); await fill(page);
-    await checkRoutes(page, [...routes, 'review?week=7', 'week/5', 'roadmap?phase=phase-1'], true);
-    await page.goto('./#/focus'); await page.getByRole('tab', { name: 'Analytics' }).click(); await expect(page.getByRole('tabpanel')).toContainText('Technical study');
+    await checkRoutes(page, [...routes, 'progress/reviews?week=7', 'plan/week/5', 'plan/year?phase=phase-1'], true);
+    await page.goto('./#/progress'); await expect(page.getByRole('main')).toContainText('Technical study');
     await page.waitForTimeout(300); const a = await new AxeBuilder({ page }).withTags(AXE).analyze(); expect(a.violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`)).toEqual([]);
     await page.goto('./#/'); await page.getByRole('button', { name: 'Fit these in' }).click(); await expect(page.getByRole('dialog')).toBeVisible();
     // Colours are only final once the panel has finished fading in.

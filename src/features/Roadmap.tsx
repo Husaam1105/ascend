@@ -39,7 +39,7 @@ export function Roadmap() {
   const total = taskProgress(weeks.flatMap((w) => w.tasks));
   return (
     <>
-      <PageHeader title="Roadmap">{total.done} of {total.total} required tasks complete. The plan ends {fmtRange(weekStart(s, 52), weekEnd(s, 52)).split(' to ')[1]}.</PageHeader>
+      <PageHeader title="Your year">{total.done} of {total.total} required tasks complete. The plan ends {fmtRange(weekStart(s, 52), weekEnd(s, 52)).split(' to ')[1]}.</PageHeader>
       <div className="mb-9"><YearLine weeks={weeks} active={active} /></div>
       <div className="mb-6"><Chips label="Show weeks" value={filter} onChange={(v) => setParams(v === 'all' ? {} : { show: v }, { replace: true })} items={[...FILTERS]} /></div>
       {shown.length === 0 && <EmptyState title={filter === 'complete' ? 'No weeks are complete yet' : filter === 'revision' ? 'No weeks need revision' : 'No weeks match'} action={<Button onClick={() => setParams({}, { replace: true })}>Show all weeks</Button>}>{filter === 'revision' ? 'Flag a difficult task and its week appears here.' : filter === 'complete' ? 'A week is complete when all its required tasks are done.' : undefined}</EmptyState>}
@@ -60,7 +60,7 @@ export function Roadmap() {
                 const pr = taskProgress(w.tasks), isNow = w.number === active;
                 return (
                   <li key={w.id} className="border-b border-line last:border-b-0">
-                    <Link to={`/week/${w.number}`} className={cx('grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-l-[3px] py-3 pl-3 pr-4 hover:bg-raised sm:grid-cols-[2.25rem_minmax(0,1fr)_9rem] sm:pr-5', isNow ? 'border-accent' : 'border-transparent')}>
+                    <Link to={`/plan/week/${w.number}`} className={cx('grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-l-[3px] py-3 pl-3 pr-4 hover:bg-raised sm:grid-cols-[2.25rem_minmax(0,1fr)_9rem] sm:pr-5', isNow ? 'border-accent' : 'border-transparent')}>
                       <span className="pt-px text-right text-sm tabular-nums text-muted">{w.number}</span>
                       <span className="min-w-0"><span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-medium">{w.title}</span>{isNow && <Badge tone="accent">Current</Badge>}{pr.ratio === 1 && <Badge tone="success">Complete</Badge>}{pr.ratio < 1 && pr.done > 0 && <Badge>Started</Badge>}{needs(w) && <Badge tone="warn">Needs revision</Badge>}</span><span className="block text-sm text-muted">{w.deliverable}</span></span>
                       <span className="col-start-2 mt-1 text-xs tabular-nums text-muted sm:col-start-3 sm:mt-0.5 sm:text-right"><span className="sm:block">{fmtShort(weekStart(s, w.number))}</span><span className="sm:hidden">, </span><span className="sm:block">{pr.done} of {pr.total}, {fmtMinutes(w.tasks.filter((t) => !t.optional && !t.archived).reduce((n, t) => n + t.estimatedMinutes, 0))}</span></span>

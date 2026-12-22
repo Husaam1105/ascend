@@ -22,6 +22,7 @@
 - A finished focus session stays on screen until the student answers. Which session was answered, the sound and notification choices and the hidden mentor note are device preferences, not part of a backup.
 - Finishing a task suggests project milestones (`src/data/milestoneLinks.ts`) but never ticks them.
 - While a dialog is open, messages appear inside it. Anything outside an open dialog cannot be reached by keyboard.
+- Menu: four places (Today, Plan, Progress, Notes) plus Settings, chosen on 23 December 2026 because twelve items were too many for a school student. The timer lives on Today. Old addresses redirect.
 - Palette: graphite and yellow, chosen by the owner on 18 December 2026. Yellow marks the current or selected thing. Links are underlined because the light accent is close to the text colour.
 - Application dates are entered by the user. The app warns if an exam break pushes week 44 past one.
 

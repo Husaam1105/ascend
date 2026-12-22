@@ -28,7 +28,7 @@ export function useStartFocus() {
     // Starting work ends a break. There is nothing to lose, so it does not ask.
     if (cur && cur.type !== 'focus' && t) switchTimer(t);
     else if (!cur) beginTimer({ type: 'focus', track: 'technical', taskId: t?.id, category: t?.category });
-    nav('/focus');
+    nav('/?timer=1');
   };
 }
 

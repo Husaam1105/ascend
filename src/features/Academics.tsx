@@ -22,7 +22,7 @@ export function Academics() {
   const [params, setParams] = useSearchParams();
   const q = params.get('tab');
   const tab: Tab = q === 'exams' || q === 'school' ? q : 'sat';
-  return <><PageHeader title="Academics">School comes first. The plan adjusts around it.</PageHeader><Tabs label="Academics sections" value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} items={[{ id: 'sat', label: 'SAT' }, { id: 'exams', label: 'Exams and dates' }, { id: 'school', label: 'School subjects' }]} /><TabPanel id={tab}>{tab === 'sat' ? <Sat /> : tab === 'exams' ? <Exams /> : <School />}</TabPanel></>;
+  return <><PageHeader title="SAT and school">School comes first. The plan adjusts around it.</PageHeader><Tabs label="Academics sections" value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} items={[{ id: 'sat', label: 'SAT' }, { id: 'exams', label: 'Exams and dates' }, { id: 'school', label: 'School subjects' }]} /><TabPanel id={tab}>{tab === 'sat' ? <Sat /> : tab === 'exams' ? <Exams /> : <School />}</TabPanel></>;
 }
 
 function Sat() {
@@ -92,7 +92,7 @@ function Exams() {
 }
 
 const STRATEGIES: { id: CatchUp; title: string; text: string }[] = [
-  { id: 'extend', title: 'Extend the roadmap', text: 'Later weeks move back by whole weeks.' },
+  { id: 'extend', title: 'Extend the year', text: 'Later weeks move back by whole weeks.' },
   { id: 'redistribute', title: 'Spread the work out', text: 'Unfinished tasks are fitted into free study time around the exams.' },
   { id: 'defer', title: 'Defer optional work', text: 'Dates stay. Optional tasks in these weeks are set aside.' },
   { id: 'keep', title: 'Keep the original dates', text: 'Only the exam notice and daily limit change.' },
