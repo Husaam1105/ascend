@@ -20,7 +20,7 @@ function NavItem({ item, collapsed, badge }: { item: Item; collapsed?: boolean; 
   const here = isHere(item.to, useLocation().pathname);
   return (
     <NavLink to={item.to} aria-current={here ? 'page' : undefined} aria-label={collapsed ? item.label : undefined}
-      className={cx('group relative flex min-h-10 items-center gap-3 rounded-md px-3 text-[15px] transition-colors', collapsed && 'justify-center', here ? 'bg-accent-soft font-semibold text-ink' : 'text-muted hover:bg-raised hover:text-ink')}>
+      className={cx('group relative flex min-h-11 items-center gap-3 rounded-full px-4 text-[15px] transition-colors', collapsed && 'justify-center', here ? 'bg-accent-soft font-semibold text-ink' : 'text-muted hover:bg-raised hover:text-ink')}>
       <I aria-hidden className="size-5 shrink-0" />
       {!collapsed && <span className="flex-1">{item.label}</span>}
       {!!badge && !collapsed && <span className="rounded-sm bg-raised px-1.5 text-xs font-medium tabular-nums text-ink">{badge}<span className="sr-only"> revision due</span></span>}
@@ -60,10 +60,10 @@ function TimerPill() {
   const { pathname } = useLocation();
   const ended = useEnded();
   if (pathname === '/') return null;
-  if (ended) return <NavLink to="/?timer=1" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-accent-soft px-4 text-sm font-medium text-accent lg:min-h-9"><TimerIcon aria-hidden className="size-4" />Session finished</NavLink>;
+  if (ended) return <NavLink to="/?timer=1" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-soft px-4 text-sm font-semibold text-ink lg:min-h-9"><TimerIcon aria-hidden className="size-4" />Session finished</NavLink>;
   if (!t) return null;
   return (
-    <NavLink to="/?timer=1" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium hover:bg-raised lg:min-h-9">
+    <NavLink to="/?timer=1" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold shadow-card hover:bg-raised lg:min-h-9">
       {t.status === 'paused' ? <Pause aria-hidden className="size-4 text-warn" /> : <TimerIcon aria-hidden className="size-4 text-accent" />}
       <span className="tabular-nums">{fmtClock(remaining(t, now))}</span><span className="text-muted">{t.status === 'paused' ? 'Paused' : t.type === 'focus' ? 'Focus' : 'Break'}</span>
     </NavLink>
@@ -101,12 +101,12 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="lg:flex">
       <a href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
-      <aside className={cx('sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface px-3 py-4 lg:flex', collapsed ? 'w-[68px]' : 'w-[244px] overflow-y-auto')}>
+      <aside className={cx('sticky top-0 hidden h-dvh shrink-0 flex-col bg-canvas px-3 py-4 lg:flex', collapsed ? 'w-[68px]' : 'w-[244px] overflow-y-auto')}>
         <div className={cx('mb-6 flex items-center px-1', collapsed ? 'flex-col gap-2' : 'justify-between pl-3')}><Logo small={collapsed} /><IconButton label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggle}>{collapsed ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}</IconButton></div>
         <Nav collapsed={collapsed} />
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line bg-surface pl-4 pr-1 lg:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 bg-canvas pl-4 pr-1 lg:hidden">
           <Logo />
           <span className="flex items-center gap-1"><TimerPill /><NavLink to="/settings" aria-label="Settings" className={({ isActive }) => cx('inline-flex size-11 items-center justify-center rounded-md', isActive ? 'text-ink' : 'text-muted hover:text-ink')}><Cog aria-hidden className="size-5" /></NavLink></span>
         </header>

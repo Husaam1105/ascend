@@ -7,18 +7,18 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 const BTN = {
   primary: 'bg-accent text-on-accent hover:bg-accent-hover border border-transparent',
-  secondary: 'bg-surface text-ink border border-control hover:bg-raised',
+  secondary: 'bg-raised text-ink border border-transparent hover:bg-line',
   ghost: 'text-ink hover:bg-raised border border-transparent',
   text: 'text-accent underline decoration-control underline-offset-4 hover:decoration-accent border border-transparent px-1!',
   danger: 'bg-surface text-danger border border-danger hover:bg-danger-soft',
 };
 export const buttonClass = (variant: keyof typeof BTN = 'secondary', size: 'md' | 'sm' = 'md') =>
-  cx('inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed text-center', size === 'md' ? 'min-h-11 px-4' : 'min-h-11 sm:min-h-9 px-3', BTN[variant]);
+  cx('inline-flex items-center justify-center gap-2 rounded-full font-semibold text-[0.9375rem] transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed text-center', size === 'md' ? 'min-h-11 px-5' : 'min-h-11 sm:min-h-9 px-4', BTN[variant]);
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BTN; size?: 'md' | 'sm' };
 export const Button = ({ variant = 'secondary', size = 'md', className, type = 'button', ...p }: ButtonProps) => <button type={type} className={cx(buttonClass(variant, size), className)} {...p} />;
 export const IconButton = ({ label, className, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) => (
-  <button type="button" aria-label={label} title={label} className={cx('inline-flex size-11 sm:size-9 shrink-0 items-center justify-center rounded-md text-muted hover:bg-raised hover:text-ink transition-colors disabled:opacity-40', className)} {...p}>{children}</button>
+  <button type="button" aria-label={label} title={label} className={cx('inline-flex size-11 sm:size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-ink transition-colors disabled:opacity-40', className)} {...p}>{children}</button>
 );
 
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (a: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }) => ReactNode }) {
@@ -32,7 +32,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
     </div>
   );
 }
-const control = 'w-full min-w-0 rounded-md border border-control bg-surface px-3 text-base text-ink aria-invalid:border-danger';
+const control = 'w-full min-w-0 rounded-xl border border-control bg-surface px-3 text-base text-ink aria-invalid:border-danger';
 export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) => <input className={cx(control, 'h-11', className)} {...p} />;
 export const Textarea = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea rows={3} className={cx(control, 'py-2.5', className)} {...p} />;
 export const Select = ({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => (
@@ -66,12 +66,12 @@ export function Progress({ value, label, className }: { value: number; label: st
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className={cx('h-2 overflow-hidden rounded-full bg-track', className)}><div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${pct}%` }} /></div>;
 }
-export const Card = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx('rounded-lg border border-line bg-surface', className)}>{children}</div>;
+export const Card = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx('rounded-3xl bg-surface shadow-card', className)}>{children}</div>;
 export function Section({ title, action, children, className }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
-  return <section className={cx('min-w-0', className)} aria-label={title}><div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1"><h2 className="text-lg font-semibold">{title}</h2>{action}</div>{children}</section>;
+  return <section className={cx('min-w-0', className)} aria-label={title}><div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1"><h2 className="text-xl font-semibold">{title}</h2>{action}</div>{children}</section>;
 }
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
-  return <div className="rounded-lg border border-line bg-surface px-5 py-8 sm:px-8"><p className="font-semibold">{title}</p>{children && <div className="mt-1 max-w-prose text-sm text-muted">{children}</div>}{action && <div className="mt-4 flex flex-wrap gap-2">{action}</div>}</div>;
+  return <div className="rounded-3xl bg-surface shadow-card px-5 py-8 sm:px-8"><p className="font-semibold">{title}</p>{children && <div className="mt-1 max-w-prose text-sm text-muted">{children}</div>}{action && <div className="mt-4 flex flex-wrap gap-2">{action}</div>}</div>;
 }
 export function Banner({ tone = 'accent', title, children, action }: { tone?: 'accent' | 'warn' | 'danger' | 'success'; title: string; children?: ReactNode; action?: ReactNode }) {
   const tones = { accent: 'bg-raised', success: 'bg-success-soft', warn: 'bg-warn-soft', danger: 'bg-danger-soft' };

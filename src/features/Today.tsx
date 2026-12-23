@@ -89,7 +89,7 @@ export function Today() {
               {lead && <li data-lead className="flex items-start gap-1 border-b border-line px-2 pb-5 pt-3 last:border-b-0 sm:px-3">
                 <Checkbox hideLabel checked={false} onChange={() => { setTaskStatus(lead.id, 'completed'); refocus('[data-lead] input'); }} label={`Mark “${lead.title}” done`} />
                 <div className="min-w-0 flex-1 pr-2 pt-1.5">
-                  <h3 className="text-xl font-semibold">{lead.title}</h3>
+                  <h3 className="text-[1.75rem] font-semibold leading-tight">{lead.title}</h3>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-muted"><span>{lead.category}</span><span>{taskTime(lead, minutes.get(lead.id))}</span>{lead.progress.status === 'in-progress' && <Badge tone="accent">In progress</Badge>}<MentorBadge taskId={lead.id} /></p>
                   <p className="mt-2 max-w-prose">{lead.description}</p>
                   <div className="mt-4 flex flex-wrap gap-2"><Button variant="primary" onClick={() => focus(lead)}><Play aria-hidden className="size-4" />{lead.progress.status === 'in-progress' ? 'Continue task' : 'Start next task'}</Button><Button onClick={() => openTask(lead.id)}>See details</Button></div>
